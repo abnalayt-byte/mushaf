@@ -28,6 +28,43 @@
         <span class="cardTitle">المصحف</span>
         <span class="cardSub" id="resumeLine">ابدأ من الفاتحة</span>
       </span>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a0f">
+<meta name="description" content="المصحف بالطبعة الأميرية المصرية — ٨٢٧ صفحة بنفس مقاس الصفحة المطبوعة، مع الأذكار والأدعية النبوية بمصادرها.">
+<title>مُصحَف — الطبعة الأميرية</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ============ الغلاف ============ -->
+<section id="home" class="screen active">
+  <div class="homeGlow"></div>
+  <div class="ornament"></div>
+  <div class="homeInner">
+    <div class="rosette" aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
+        <circle cx="50" cy="50" r="31" stroke-opacity=".85"/>
+        <circle cx="50" cy="50" r="23" stroke-opacity=".45"/>
+        <path d="M50 10 58 42 90 50 58 58 50 90 42 58 10 50 42 42Z"/>
+        <path d="M50 21 55 45 79 50 55 55 50 79 45 55 21 50 45 45Z" stroke-opacity=".45"/>
+      </svg>
+    </div>
+    <div class="brand">مصحف</div>
+    <div class="brandSub">الطبعة الأميرية · بولاق ١٣٤٢هـ</div>
+    <div class="brandRule"><span></span></div>
+
+    <button class="card cardQuran" id="openQuran" type="button">
+      <span class="cardIco" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18M11 8h5M11 11.5h5M11 15h3"/></svg>
+      </span>
+      <span class="cardBody">
+        <span class="cardTitle">المصحف</span>
+        <span class="cardSub" id="resumeLine">ابدأ من الفاتحة</span>
+      </span>
       <span class="cardGo" aria-hidden="true">‹</span>
     </button>
 
@@ -74,9 +111,16 @@
 
   <div class="viewport" id="viewport">
     <div class="pageWrap" id="pageWrap">
-      <img class="pageImg" id="imgA" alt="صفحة من المصحف">
-      <div class="flipper" id="flipper"><img id="flipImg" alt=""></div>
-      <div class="pageLoad" id="pageLoad">…</div>
+      <div class="frame">
+        <div class="band">
+          <div class="frameIn">
+            <img class="pageImg" id="imgA" alt="صفحة من المصحف">
+            <div class="flipper" id="flipper"><img id="flipImg" alt=""></div>
+            <div class="pageLoad" id="pageLoad">…</div>
+          </div>
+        </div>
+        <i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>
+      </div>
     </div>
     <div class="navZone prev" id="zonePrev" aria-hidden="true">›</div>
     <div class="navZone next" id="zoneNext" aria-hidden="true">‹</div>
@@ -101,11 +145,12 @@
   <div class="sheet" id="indexSheet" hidden>
     <div class="sheetPanel">
       <div class="sheetHead">
-        <span>فهرس السور</span>
+        <span>فهرس السور <em>١١٤ سورة</em></span>
         <button class="iconBtn" id="closeSheet" type="button" aria-label="إغلاق">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
+      <div class="sheetRule"><span></span></div>
       <input class="search" id="surahSearch" type="search" placeholder="دوّر على سورة…" autocomplete="off">
       <div class="sheetList" id="surahList"></div>
       <div class="gotoRow">
