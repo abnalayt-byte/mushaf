@@ -263,7 +263,28 @@
   }
 
   /* ---------- الأذكار ---------- */
-  var adBody = $('adBody'), adTitle = $('adTitle'), adSub = $('adSub');
+  var adBody = $('adBody'), adTitle = $('adTitle'), adSub = $('adSub'), adCrumb = $('adCrumb');
+  var adHead = document.querySelector('.adHead');
+  var adState = { view: 'home', gi: -1, ci: -1 };
+
+  function norm(s) {
+    return String(s || '')
+      .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function adChrome(gi, title, sub, crumb) {
+    adHead.className = 'adHead' + (gi >= 0 ? ' g' + gi : '');
+    adBody.className = 'adBody' + (gi >= 0 ? ' g' + gi : '');
+    adTitle.textContent = title;
+    adSub.textContent = sub;
+    adCrumb.textContent = crumb || '';
+    adCrumb.style.display = crumb ? 'flex' : 'none';
+  }
 
   function todayKey() {
     var d = new Date();
@@ -282,34 +303,51 @@
     try { localStorage.setItem('zkr_counts', JSON.stringify(o)); } catch (e) {}
   }
 
+  function catRows(q) {
+    var nq = norm(q);
+    var html = '';
+    ADHKAR.forEach(function (c, ci) {
+      var hit = !nq, n = c.items.length;
+      if (nq) {
+        if (norm(c.n).indexOf(nq) > -1) { hit = true; }
+        else {
+          var m = c.items.filter(function (it) { return norm(it.t).indexOf(nq) > -1; }).length;
+          if (m) { hit = true; n = m; }
+        }
+      }
+      if (!hit) return;
+      html += '<button class="catRow g' + c.g + '" data-c="' + ci + '">' +
+        '<span class="catName">' + c.n + '</span>' +
+        '<span class="catN">' + ar(n) + '</span></button>';
+    });
+    return html || '<div class="empty">مفيش باب بالاسم ده</div>';
+  }
+
   function adHome() {
-    adTitle.textContent = 'الأذكار والأدعية';
-    adSub.textContent = 'من حصن المسلم — بمصادرها';
-    var html = '<div class="groupGrid">';
+    adState = { view: 'home', gi: -1, ci: -1 };
+    adChrome(-1, 'الأذكار والأدعية', 'من حصن المسلم — بمصادرها', '');
+    var html = '<input class="search" id="catSearch" type="search" placeholder="دوّر على باب أو ذكر…" autocomplete="off">';
+    html += '<div class="groupGrid">';
     ADH_GROUPS.forEach(function (g, gi) {
-      var count = ADHKAR.filter(function (c) { return c.g === gi; }).length;
-      html += '<button class="groupCard" data-g="' + gi + '">' +
+      var cats = ADHKAR.filter(function (c) { return c.g === gi; });
+      var items = cats.reduce(function (a, c) { return a + c.items.length; }, 0);
+      html += '<button class="groupCard g' + gi + '" data-g="' + gi + '">' +
         '<span class="groupName">' + g + '</span>' +
-        '<span class="groupCount">' + ar(count) + ' بابًا</span></button>';
+        '<span class="groupCount">' + ar(cats.length) + ' بابًا · ' + ar(items) + ' ذكر</span></button>';
     });
     html += '</div>';
-    html += '<div class="secTitle">كل الأبواب</div>';
-    ADHKAR.forEach(function (c, ci) {
-      html += '<button class="catRow" data-c="' + ci + '">' +
-        '<span class="catName">' + c.n + '</span>' +
-        '<span class="catN">' + ar(c.items.length) + '</span></button>';
-    });
+    html += '<div class="secTitle">كل الأبواب</div><div id="catList">' + catRows('') + '</div>';
     adBody.innerHTML = html;
     adBody.scrollTop = 0;
   }
 
   function groupView(gi) {
-    adTitle.textContent = ADH_GROUPS[gi];
-    adSub.textContent = 'اختر الباب';
+    adState = { view: 'group', gi: gi, ci: -1 };
+    adChrome(gi, ADH_GROUPS[gi], 'اختر الباب', 'الأذكار › ' + ADH_GROUPS[gi]);
     var html = '';
     ADHKAR.forEach(function (c, ci) {
       if (c.g !== gi) return;
-      html += '<button class="catRow" data-c="' + ci + '">' +
+      html += '<button class="catRow g' + gi + '" data-c="' + ci + '">' +
         '<span class="catName">' + c.n + '</span>' +
         '<span class="catN">' + ar(c.items.length) + '</span></button>';
     });
@@ -319,8 +357,8 @@
 
   function catView(ci) {
     var cat = ADHKAR[ci];
-    adTitle.textContent = cat.n;
-    adSub.textContent = 'دوس على العدّاد لما تخلص كل ذكر';
+    adState = { view: 'cat', gi: cat.g, ci: ci };
+    adChrome(cat.g, cat.n, 'دوس على العدّاد لما تخلص كل ذكر', ADH_GROUPS[cat.g]);
     var counts = getCounts().c;
     var html = '';
     cat.items.forEach(function (it, ii) {
@@ -372,14 +410,38 @@
     }
   });
 
+  adBody.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'catSearch') {
+      var list = $('catList');
+      if (list) list.innerHTML = catRows(e.target.value.trim());
+    }
+  });
+
   $('openAdhkar').addEventListener('click', function () { show(adhkar); adHome(); });
-  $('closeAdhkar').addEventListener('click', function () { show(home); });
+  $('closeAdhkar').addEventListener('click', function () {
+    if (adState.view === 'cat') { groupView(adState.gi); }
+    else if (adState.view === 'group') { adHome(); }
+    else { show(home); }
+  });
+
+  /* أذكار سريعة من الغلاف */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function (b) {
+    b.addEventListener('click', function () {
+      var q = norm(b.getAttribute('data-quick'));
+      var idx = -1, i;
+      for (i = 0; i < ADHKAR.length; i++) { if (norm(ADHKAR[i].n).indexOf(q) === 0) { idx = i; break; } }
+      if (idx < 0) { for (i = 0; i < ADHKAR.length; i++) { if (norm(ADHKAR[i].n).indexOf(q) > -1) { idx = i; break; } } }
+      show(adhkar);
+      if (idx >= 0) catView(idx); else adHome();
+    });
+  });
 
   /* ---------- بدء ---------- */
   try { state.night = localStorage.getItem('mushaf_night') === '1'; } catch (e) {}
   var hash = location.hash || '';
   var mp = hash.match(/^#p=(\d+)/);
   var mc = hash.match(/^#cat=(\d+)/);
+  var mg = hash.match(/^#grp=(\d+)/);
   reader.classList.toggle('night', state.night);
   imgA.src = pageURL(2);
   refreshResume();
@@ -393,6 +455,8 @@
     openReader();
   } else if (hash === '#adhkar') {
     show(adhkar); adHome();
+  } else if (mg) {
+    show(adhkar); groupView(parseInt(mg[1], 10) || 0);
   } else if (mc) {
     show(adhkar); catView(parseInt(mc[1], 10) || 0);
   }

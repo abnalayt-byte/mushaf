@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c2f24">
+<meta name="theme-color" content="#070a0f">
 <meta name="description" content="المصحف بالطبعة الأميرية المصرية — ٨٢٧ صفحة بنفس مقاس الصفحة المطبوعة، مع الأذكار والأدعية النبوية بمصادرها.">
 <title>مُصحَف — الطبعة الأميرية</title>
 <link rel="stylesheet" href="fonts.css">
@@ -13,6 +13,7 @@
 
 <!-- ============ الغلاف ============ -->
 <section id="home" class="screen active">
+  <div class="homeGlow"></div>
   <div class="ornament"></div>
   <div class="homeInner">
     <div class="brand">مصحف</div>
@@ -40,6 +41,16 @@
       </span>
       <span class="cardGo" aria-hidden="true">‹</span>
     </button>
+
+    <div class="quickWrap">
+      <div class="quickLbl">أذكار سريعة</div>
+      <div class="quickStrip">
+        <button class="qChip" type="button" data-quick="أذكار الصباح">أذكار الصباح</button>
+        <button class="qChip" type="button" data-quick="أذكار المساء">أذكار المساء</button>
+        <button class="qChip" type="button" data-quick="أذكار النوم">أذكار النوم</button>
+        <button class="qChip" type="button" data-quick="دعاء الهم والحزن">دعاء الهم</button>
+      </div>
+    </div>
 
     <div class="homeAya">﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</div>
     <div class="homeFoot">قراءة مباشرة من النت — مفيش تنزيل على التليفون</div>
@@ -115,6 +126,7 @@
     <div>
       <div class="adTitle" id="adTitle">الأذكار والأدعية</div>
       <div class="adSub" id="adSub">من حصن المسلم — بمصادرها</div>
+      <div class="adCrumb" id="adCrumb"></div>
     </div>
   </div>
   <div class="adBody" id="adBody"></div>
