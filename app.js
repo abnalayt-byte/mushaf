@@ -110,13 +110,13 @@
       flipEl.style.transform = forward ? 'rotateY(0deg)' : 'rotateY(-180deg)';
       flipEl.classList.add('on');
       void flipEl.offsetWidth;
-      flipEl.style.transition = 'transform .5s cubic-bezier(.35,.05,.35,1)';
+      flipEl.style.transition = 'transform .62s cubic-bezier(.22,.68,.28,1)';
       requestAnimationFrame(function () {
         flipEl.style.transform = forward ? 'rotateY(-180deg)' : 'rotateY(0deg)';
       });
       state.page = n;
       paintMeta();
-      setTimeout(function () { finishFlip(forward, n); }, 540);
+      setTimeout(function () { finishFlip(forward, n); }, 660);
       prefetch(n + 1); prefetch(n + 2); prefetch(n - 1);
     }).catch(function () {
       showLoad(false);
@@ -461,4 +461,3 @@
     show(adhkar); catView(parseInt(mc[1], 10) || 0);
   }
 })();
-
